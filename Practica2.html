@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mapa mental de App Bancaria</title>
+    <script src="https://gojs.net/latest/release/go.js"></script>
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        margin: 0;
+        padding: 20px;
+        background-color: #1a1a2e;
+        color: white;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+      }
+
+      h1,
+      p {
+        text-align: center;
+        margin-bottom: 10px;
+      }
+
+      #diagram-container {
+        width: 100%;
+        height: 60vh;
+        background-color: #2c2c44;
+        border: 2px solid #5a5a8a;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        margin-bottom: 20px;
+        max-width: 900px;
+      }
+
+      #controls {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+
+      button {
+        padding: 12px 24px;
+        font-size: 1rem;
+        font-weight: bold;
+        color: white;
+        background-color: #5a5a8a;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background-color 0.3s ease, transform 0.2s ease;
+      }
+
+      button:hover {
+        background-color: #7b7bb3;
+        transform: translateY(-2px);
+      }
+
+      .legend {
+        display: flex;
+        gap: 20px;
+        justify-content: center;
+        margin-top: 10px;
+      }
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .color-box {
+        width: 20px;
+        height: 20px;
+        border-radius: 4px;
+      }
+
+      .user-color {
+        background-color: #4caf50;
+      }
+      .system-color {
+        background-color: #f44336;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Mapa Mental: Pedido de Comida vs Sistema de Delivery</h1>
+    <p>
+      Haz clic en el botón para alternar entre el <b>modelo mental</b> de un
+      usuario que pide comida a domicilio y el <b>modelo conceptual</b> del
+      sistema de una aplicación de delivery.
+    </p>
+
+    <div id="diagram-container"></div>
+
+    <div id="controls">
+      <button id="toggleButton">Ver Modelo Conceptual del Sistema</button>
+
+      <div class="legend">
+        <div class="legend-item">
+          <div class="color-box user-color"></div>
+          <span>Modelo Mental del Usuario (Pedido simple)</span>
+        </div>
+
+        <div class="legend-item">
+          <div class="color-box system-color"></div>
+          <span>Modelo Conceptual del Sistema (Proceso real)</span>
+        </div>
+      </div>
+    </div>
+  </body>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const $ = go.GraphObject.make;
+      let diagram = $(go.Diagram, "diagram-container", {
+        layout: $(go.TreeLayout, {
+          angle: 90,
+          nodeSpacing: 50,
+          layerSpacing: 80,
+        }),
+        "undoManager.isEnabled": true,
+      });
+
+      diagram.nodeTemplate = $(
+        go.Node,
+        "Auto",
+        {
+          toolTip: $(
+            go.Adornment,
+            "Auto",
+            $(go.Shape, { fill: "#2D2D2D" }),
+            $(
+              go.TextBlock,
+              { margin: 5, stroke: "white" },
+              new go.Binding("text", "tooltip")
+            )
+          ),
+        },
+        $(
+          go.Shape,
+          "RoundedRectangle",
+          {
+            strokeWidth: 2,
+            stroke: null,
+            portId: "",
+          },
+          new go.Binding("fill", "color")
+        ),
+        $(
+          go.TextBlock,
+          {
+            margin: 10,
+            stroke: "#FFFFFF",
+            font: "16px sans-serif",
+            wrap: go.TextBlock.WrapFit,
+            textAlign: "center",
+          },
+          new go.Binding("text", "text")
+        )
+      );
+
+      diagram.linkTemplate = $(
+        go.Link,
+        {
+          routing: go.Link.Orthogonal,
+          corner: 10,
+        },
+        $(go.Shape, { strokeWidth: 2, stroke: "#777" }),
+        $(go.Shape, { toArrow: "Standard", fill: "#777", stroke: null })
+      );
+
+      const userMentalModel = {
+        nodes: [
+          {
+            key: "open_app",
+            text: "Abrir App",
+            color: "#4CAF50",
+            tooltip: "El usuario solo quiere entrar rápidamente.",
+          },
+          {
+            key: "choose_food",
+            text: "Elegir Comida",
+            color: "#4CAF50",
+            tooltip: "Busca su comida favorita.",
+          },
+          {
+            key: "place_order",
+            text: "Hacer Pedido",
+            color: "#4CAF50",
+            tooltip: "Confirma lo que quiere comprar.",
+          },
+          {
+            key: "wait",
+            text: "Esperar Pedido",
+            color: "#4CAF50",
+            tooltip: "Solo espera a que llegue.",
+          },
+          {
+            key: "receive",
+            text: "Recibir Comida",
+            color: "#4CAF50",
+            tooltip: "Recibe su pedido en casa.",
+          },
+        ],
+        links: [
+          { from: "open_app", to: "choose_food" },
+          { from: "choose_food", to: "place_order" },
+          { from: "place_order", to: "wait" },
+          { from: "wait", to: "receive" },
+        ],
+      };
+
+      const systemModel = {
+        nodes: [
+          {
+            key: "open_app",
+            text: "Inicio de App",
+            color: "#f44336",
+            tooltip: "Carga inicial y validación de sesión.",
+          },
+          {
+            key: "load_restaurants",
+            text: "Cargar Restaurantes",
+            color: "#f44336",
+            tooltip: "Se consulta la base de datos.",
+          },
+          {
+            key: "select_food",
+            text: "Seleccionar Producto",
+            color: "#f44336",
+            tooltip: "Se agregan items al carrito.",
+          },
+          {
+            key: "cart",
+            text: "Gestión de Carrito",
+            color: "#f44336",
+            tooltip: "Se calculan precios y totales.",
+          },
+          {
+            key: "payment",
+            text: "Procesar Pago",
+            color: "#f44336",
+            tooltip: "Validación con pasarela de pago.",
+          },
+          {
+            key: "notify_restaurant",
+            text: "Notificar Restaurante",
+            color: "#f44336",
+            tooltip: "Se envía el pedido al restaurante.",
+          },
+          {
+            key: "prepare_order",
+            text: "Preparar Pedido",
+            color: "#f44336",
+            tooltip: "El restaurante cocina la comida.",
+          },
+          {
+            key: "assign_driver",
+            text: "Asignar Repartidor",
+            color: "#f44336",
+            tooltip: "Sistema busca repartidor disponible.",
+          },
+          {
+            key: "delivery",
+            text: "Entrega en Camino",
+            color: "#f44336",
+            tooltip: "Seguimiento en tiempo real.",
+          },
+          {
+            key: "complete",
+            text: "Pedido Entregado",
+            color: "#f44336",
+            tooltip: "Se finaliza la orden.",
+          },
+        ],
+        links: [
+          { from: "open_app", to: "load_restaurants" },
+          { from: "load_restaurants", to: "select_food" },
+          { from: "select_food", to: "cart" },
+          { from: "cart", to: "payment" },
+          { from: "payment", to: "notify_restaurant" },
+          { from: "notify_restaurant", to: "prepare_order" },
+          { from: "prepare_order", to: "assign_driver" },
+          { from: "assign_driver", to: "delivery" },
+          { from: "delivery", to: "complete" },
+        ],
+      };
+
+      let isUserView = true;
+      const toggleButton = document.getElementById("toggleButton");
+      const diagramDiv = document.getElementById("diagram-container");
+
+      const updateDiagram = () => {
+        diagram.model = new go.GraphLinksModel(
+          isUserView ? userMentalModel.nodes : systemModel.nodes,
+          isUserView ? userMentalModel.links : systemModel.links
+        );
+
+        diagram.centerRect(diagram.documentBounds);
+      };
+
+      updateDiagram();
+
+      toggleButton.addEventListener("click", () => {
+        isUserView = !isUserView;
+        updateDiagram();
+        toggleButton.textContent = isUserView
+          ? "Ver Modelo Conceptual del Sistema"
+          : "Ver Modelo Mental del Usuario";
+      });
+    });
+  </script>
+</html>
